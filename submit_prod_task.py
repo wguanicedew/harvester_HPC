@@ -13,7 +13,7 @@ them out to <outDS>_<file>/ and the job log to <outDS>.log/.
 
     python submit_prod_task.py --site NERSC_Perlmutter_IRI \
         --exec "pwd; ls; echo Hello-world > myout.txt" --output myout.txt \
-        --nJobs 3 --nCore 8 --maxWalltime 1
+        --nJobs 3 --nCore 8 --maxWalltime 1 --gshare Validation
 
 Requirements:
   * panda-client (pip install panda-client) and its environment: PANDA_URL_SSL / PANDA_URL,
@@ -53,6 +53,14 @@ def parse_args(argv=None):
     p.add_argument("--taskType", default="prod")
     p.add_argument("--processingType", default="panda-prod-exec")
     p.add_argument("--workingGroup", default=None, help="e.g. AP_REPR (default: not set)")
+    p.add_argument(
+        "--gshare",
+        default=None,
+        help="global share, a leaf share of the PanDA instance, e.g. Validation. Without it JEDI derives the share "
+        "from prodSourceLabel/workingGroup/campaign/processingType/transPath/site, and a production task matching "
+        "none fails with 'task definition does not match any global share'",
+    )
+    p.add_argument("--campaign", default=None, help="campaign (also used to match a global share)")
     p.add_argument("--userName", default=None, help="task owner (kept only with a production role)")
     p.add_argument("--taskPriority", type=int, default=900)
     p.add_argument("--maxAttempt", type=int, default=3, help="attempts per job (default: 3)")
@@ -130,6 +138,11 @@ def build_task_params(args, base_url_ssl):
         t["userName"] = args.userName
     if args.workingGroup:
         t["workingGroup"] = args.workingGroup
+    if args.gshare:
+        # an explicit share, as ProdSys sets; JEDI uses it if it is a valid leaf share
+        t["gshare"] = args.gshare
+    if args.campaign:
+        t["campaign"] = args.campaign
     if args.maxWalltime > 0:
         t["maxWalltime"] = args.maxWalltime
     if args.ramCount > 0:
@@ -165,6 +178,12 @@ def main(argv=None):
         sys.exit("panda-client is not installed: pip install panda-client")
 
     task_params = build_task_params(args, Client.baseURLSSL)
+    if args.prodSourceLabel == "managed" and not args.gshare:
+        print(
+            "WARNING: no --gshare: JEDI must match a global share from the task definition, else the task fails "
+            "with 'task definition does not match any global share'",
+            file=sys.stderr,
+        )
     if args.verbose or args.dryRun:
         print(json.dumps(task_params, indent=2))
     if args.dryRun:
