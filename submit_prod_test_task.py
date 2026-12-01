@@ -5,7 +5,7 @@ queue such as NERSC_Perlmutter_IRI or ALCF_Crux_IRI, with panda-client's Client.
 
 It uses the task's ProdSys parameters and job parameters (Sim_tf.py in the
 atlas/athsimulation:24.0.42.sw23-0 container, 8 cores, 10 events per job) with a few small
-changes for testing: a new task name and output datasets with a unique suffix, a limited number
+changes for testing: a new task name and output datasets and files with a unique suffix, a limited number
 of events (--nEvents, default 30 = 3 jobs), and fewer attempts.
 
     python submit_prod_test_task.py --site NERSC_Perlmutter_IRI --nEvents 30 -v
@@ -87,7 +87,9 @@ def build_task_params(args):
     output = {
         "type": "template",
         "param_type": "output",
-        "value": "--outputHITSFile=HITS.$JEDITASKID._${SN}.pool.root",
+        # JEDI substitutes $JEDITASKID only for non-managed tasks (ProdSys writes the real task ID),
+        # so file names carry the unique suffix instead
+        "value": f"--outputHITSFile=HITS.test_{suffix}._${{SN}}.pool.root",
         "dataset": out_ds,
         "offset": 0,
     }
@@ -148,7 +150,7 @@ def build_task_params(args):
         "log": {
             "type": "template",
             "param_type": "log",
-            "value": "log.$JEDITASKID._${SN}.job.log.tgz",
+            "value": f"log.test_{suffix}._${{SN}}.job.log.tgz",
             "dataset": log_ds,
             "offset": 0,
             "token": "ddd:.*DATADISK",

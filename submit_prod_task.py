@@ -79,14 +79,15 @@ def source_url(base_url_ssl):
     return m.group(1) if m else None
 
 
-def output_job_params(out_ds, outputs, dest_se):
+def output_job_params(out_ds, outputs, dest_se, uid):
     """Output templates (hidden) and runGen's -o map {produced file: LFN}, as prun --outputs."""
     params, out_map = [], {}
     prefix = ".".join(out_ds.split(".")[:2]) if len(out_ds.split(".")) > 2 else out_ds
     for name in [o.strip() for o in outputs.split(",") if o.strip()]:
         if "/" in name or "*" in name:
             sys.exit(f"output file name {name!r}: no '/' or wildcards")
-        lfn = f"{prefix}.$JEDITASKID._${{SN/P}}.{name}"
+        # JEDI substitutes $JEDITASKID only for non-managed tasks, so use a unique id instead
+        lfn = f"{prefix}.{uid}._${{SN/P}}.{name}"
         dataset = f"{out_ds}_{name}/"
         item = {"type": "template", "param_type": "output", "value": lfn, "dataset": dataset, "container": dataset, "hidden": True}
         if dest_se:
@@ -101,6 +102,8 @@ def output_job_params(out_ds, outputs, dest_se):
 def build_task_params(args, base_url_ssl):
     out_ds = (args.outDS or f"panda.{args.userName or 'test'}.{uuid.uuid4()}").rstrip("/")
     log_ds = f"{out_ds}.log/"
+    # unique id in the file names ($JEDITASKID is not substituted for managed tasks)
+    uid = uuid.uuid4().hex[:8]
     surl = args.sourceURL or source_url(base_url_ssl)
 
     t = {
@@ -130,7 +133,7 @@ def build_task_params(args, base_url_ssl):
             "param_type": "log",
             "dataset": log_ds,
             "container": log_ds,
-            "value": f"{log_ds[:-1]}.$JEDITASKID.${{SN}}.log.tgz",
+            "value": f"{log_ds[:-1]}.{uid}.${{SN}}.log.tgz",
         },
         "cliParams": shlex.join(sys.argv),
     }
@@ -158,7 +161,7 @@ def build_task_params(args, base_url_ssl):
         {"type": "constant", "value": '-j "" --sourceURL ${SURL}'},
         {"type": "constant", "value": "-r ."},
     ]
-    job_params += output_job_params(out_ds, args.output, args.destSE)
+    job_params += output_job_params(out_ds, args.output, args.destSE, uid)
     job_params.append({"type": "constant", "value": f'-p "{urllib.parse.quote(args.exec_str)}"'})
     t["jobParameters"] = job_params
     return t
