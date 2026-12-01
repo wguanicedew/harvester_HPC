@@ -76,9 +76,13 @@ def parse_args(argv=None):
 
 def build_task_params(args):
     suffix = args.suffix or uuid.uuid4().hex[:8]
-    task_name = f"{OUT_PROJECT}.{DSID}.{PHYS_SHORT}.simul.{TAGS}.test_{suffix}"
-    out_ds = f"{args.outScope}.{DSID}.{PHYS_SHORT}.simul.HITS.{TAGS}.test_{suffix}"
-    log_ds = f"{args.outScope}.{DSID}.{PHYS_SHORT}.simul.log.{TAGS}.test_{suffix}"
+    # Rucio's ATLAS naming convention allows at most 6 fields
+    # (<project>.<run_number>.<stream_name>.<prod_step>.<datatype>[.<version>]), so the suffix goes
+    # into the version field: ..._s4369_test_<suffix> (like ProdSys' ..._s4369_tid<taskID>_00)
+    version = f"{TAGS}_test_{suffix}"
+    task_name = f"{OUT_PROJECT}.{DSID}.{PHYS_SHORT}.simul.{version}"
+    out_ds = f"{args.outScope}.{DSID}.{PHYS_SHORT}.simul.HITS.{version}"
+    log_ds = f"{args.outScope}.{DSID}.{PHYS_SHORT}.simul.log.{version}"
 
     output = {
         "type": "template",
