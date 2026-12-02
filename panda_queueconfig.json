@@ -189,7 +189,7 @@
         "nQueueLimitWorker": 1,
         "nQueueLimitWorkerMin": 0,
         "nQueueLimitWorkerMax": 5,
-        "walltimeLimit": 7200,
+        "walltimeLimit": 1800,
         "preparator": {
             "name": "DummyPreparator",
             "module": "pandaharvester.harvesterpreparator.dummy_preparator"
@@ -210,10 +210,10 @@
             "nNode": 1,
             "nCorePerNode": 256,
             "nProcessPerNode": 4,
-            "duration": 7200,
+            "duration": 1800,
             "constraint": "cpu",
             "project": "m2616",
-            "remoteQueueName": "regular",
+            "remoteQueueName": "debug",
             "logDir": "/data/atlpan/condor_logs",
             "logBaseURL": "https://aipanda176.cern.ch/condor_logs"
         },
