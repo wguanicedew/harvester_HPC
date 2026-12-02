@@ -181,7 +181,7 @@
 
     "NERSC_Perlmutter_IRI": {
         "queueStatus": "online",
-        "prodSourceLabel": "user",
+        "prodSourceLabel": "managed",
         "prodSourceLabelRandomWeightsPermille": {},
         "templateQueueName": "SHARED_PULL_TEMPLATE",
         "mapType": "NoJob",
@@ -256,7 +256,7 @@
 
     "ALCF_Crux_IRI": {
         "queueStatus": "online",
-        "prodSourceLabel": "user",
+        "prodSourceLabel": "managed",
         "prodSourceLabelRandomWeightsPermille": {},
         "templateQueueName": "SHARED_PUSH_MULTI_TEMPLATE",
         "maxWorkers": 1,
