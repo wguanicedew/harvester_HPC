@@ -288,7 +288,7 @@
             "pandaTokenDir": "/cephfs/atlpan/harvester/tokens/pandaserver",
             "pandaTokenKeyPath": "/cephfs/atlpan/harvester/keys/panda_token_key",
             "nNode": 1,
-            "nCorePerNode": 128,
+            "nCorePerNode": 256,
             "nProcessPerNode": 4,
             "duration": 1800,
             "project": "ATLAS_workflow_ALCF",

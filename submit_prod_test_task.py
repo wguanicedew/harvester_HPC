@@ -53,7 +53,7 @@ def parse_args(argv=None):
     p.add_argument("--nFiles", type=int, default=1, help="input EVNT files to use (default: 1)")
     p.add_argument("--inputOffset", type=int, default=19, help="input files to skip (default: 19, as the reference task)")
     p.add_argument("--inDS", default=f"{IN_SCOPE}:{IN_DS}", help="input EVNT dataset (default: the reference task's)")
-    p.add_argument("--nCore", type=int, default=8)
+    p.add_argument("--nCore", type=int, default=None, help="cores per job (default: 64 for ALCF queues, a quarter of a 256-core Crux node; else 8)")
     p.add_argument(
         "--outScope",
         default="mc23_valid",
@@ -67,6 +67,11 @@ def parse_args(argv=None):
     p.add_argument("--maxAttempt", type=int, default=3, help="attempts per job (default: 3, as the reference task)")
     p.add_argument("--maxFailure", type=int, default=3, help="failures per file (default: 3, as the reference task)")
     p.add_argument("--container", default="atlas/athsimulation:24.0.42.sw23-0")
+    p.add_argument(
+        "--noContainer",
+        action="store_true",
+        help="do not set container_name: the pilot then runs the payload without a container (needs the release on CVMFS for the host OS)",
+    )
     p.add_argument("--outToken", default="ATLASDATADISK", help="storage token of HITS (default: ATLASDATADISK; '' for the site default)")
     p.add_argument(
         "--outRSE",
@@ -81,7 +86,10 @@ def parse_args(argv=None):
     p.add_argument("--skipScout", action="store_true", help="skip scout jobs")
     p.add_argument("--dryRun", action="store_true", help="print the task parameters, do not submit")
     p.add_argument("-v", "--verbose", action="store_true")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    if args.nCore is None:
+        args.nCore = 64 if args.site.startswith("ALCF_") else 8
+    return args
 
 
 def build_task_params(args):
@@ -137,7 +145,6 @@ def build_task_params(args):
         "transHome": "AthSimulation-24.0.42",
         "transUses": "Atlas-24.0.42",
         "architecture": "x86_64-el9-gcc13-opt",
-        "container_name": args.container,
         # resources (as the reference task)
         "coreCount": args.nCore,
         "mergeCoreCount": 1,
@@ -171,6 +178,8 @@ def build_task_params(args):
         },
         "jobParameters": job_params,
     }
+    if not args.noContainer:
+        t["container_name"] = args.container
     if args.nucleus:
         t["nucleus"] = args.nucleus
     if args.skipScout:

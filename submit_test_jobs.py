@@ -43,7 +43,7 @@ def parse_args(argv=None):
         metavar="LFN,GUID,BYTES,ADLER32",
         help="input file of --inDS, instead of looking it up in Rucio; repeat for more files (in order)",
     )
-    p.add_argument("--nCore", type=int, default=8)
+    p.add_argument("--nCore", type=int, default=None, help="cores per job (default: 64 for ALCF queues, a quarter of a 256-core Crux node; else 8)")
     p.add_argument(
         "--outScope",
         default="mc23_valid",
@@ -69,11 +69,19 @@ def parse_args(argv=None):
     p.add_argument("--priority", type=int, default=575)
     p.add_argument("--cloud", default="WORLD")
     p.add_argument("--container", default="atlas/athsimulation:24.0.42.sw23-0")
+    p.add_argument(
+        "--noContainer",
+        action="store_true",
+        help="do not set container_name: the pilot then runs the payload without a container (needs the release on CVMFS for the host OS)",
+    )
     p.add_argument("--maxDiskCount", type=int, default=5000, help="scratch disk per job in MB (default: 5000)")
     p.add_argument("--maxWalltime", type=int, default=0, help="walltime limit in seconds (default: 0, the queue's)")
     p.add_argument("--dryRun", action="store_true", help="print the jobs, do not submit")
     p.add_argument("-v", "--verbose", action="store_true")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    if args.nCore is None:
+        args.nCore = 64 if args.site.startswith("ALCF_") else 8
+    return args
 
 
 def get_input_files(args, n_needed):
@@ -138,7 +146,8 @@ def build_jobs(args):
         job.homepackage = "AthSimulation/24.0.42"
         job.AtlasRelease = "Atlas-24.0.42"
         job.cmtConfig = "x86_64-el9-gcc13-opt"
-        job.container_name = args.container
+        if not args.noContainer:
+            job.container_name = args.container
         job.computingSite = args.site
         job.destinationSE = args.site
         job.cloud = args.cloud
