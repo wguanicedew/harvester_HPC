@@ -2,7 +2,7 @@
 """Submit ATLAS Sim_tf test *jobs* directly to an HPC queue (no JEDI task), with
 panda-client's Client.submitJobs.
 
-The jobs have the same payload as submit_prod_test_task.py (modelled on task 50549788: Sim_tf.py
+The jobs have the same payload as submit_prod_test_task.py (modelled on task 54035254: Sim_tf.py
 in atlas/athsimulation:24.0.42.sw23-0, 8 cores, 10 events per job), but they skip JEDI: no task
 or job brokerage runs, so its site checks (e.g. "output endpoints cannot send out files over WAN,
 read_wan is not ON criteria=-read_wan_blacklist") do not apply. The PanDA server stores the jobs
@@ -44,7 +44,11 @@ def parse_args(argv=None):
         help="input file of --inDS, instead of looking it up in Rucio; repeat for more files (in order)",
     )
     p.add_argument("--nCore", type=int, default=8)
-    p.add_argument("--outScope", default="panda", help="scope of the output and log datasets (default: panda)")
+    p.add_argument(
+        "--outScope",
+        default="mc23_valid",
+        help="scope of the output and log datasets (default: mc23_valid, as the reference task; needs production Rucio rights, else use panda)",
+    )
     p.add_argument("--outRSE", default=None, help="RSE for the output and log datasets, e.g. BNL-OSG2_DATADISK (token dst:<RSE>)")
     p.add_argument("--outToken", default="ATLASDATADISK", help="storage token when --outRSE is not given (default: ATLASDATADISK)")
     p.add_argument("--suffix", default=None, help="unique suffix of the job and dataset names (default: a short uuid)")

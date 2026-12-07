@@ -1,14 +1,14 @@
 #!/usr/bin/env python
-"""Submit an ATLAS production *test* task (Sim_tf simulation), modelled on task 50549788
-(https://bigpanda.cern.ch/task/50549788/: MC23e, AP_VALI, simul, gshare Validation), to an HPC
-queue such as NERSC_Perlmutter_IRI or ALCF_Crux_IRI, with panda-client's Client.insertTaskParams.
+"""Submit an ATLAS production *test* task (Sim_tf simulation), modelled on task 54035254
+(https://bigpanda.cern.ch/task/54035254/: MC23e, AP_VALI, simul, gshare Validation, output scope
+mc23_valid, run on NERSC_Perlmutter_IRI), to an HPC queue such as NERSC_Perlmutter_IRI or
+ALCF_Crux_IRI, with panda-client's Client.insertTaskParams.
 
-It uses the task's ProdSys parameters and job parameters (Sim_tf.py in the
-atlas/athsimulation:24.0.42.sw23-0 container, 8 cores, 10 events per job) with a few small
-changes for testing: a new task name and output datasets and files with a unique suffix, a limited number
-of events (--nEvents, default 30 = 3 jobs), and fewer attempts.
+It uses that task's parameters (Sim_tf.py in the atlas/athsimulation:24.0.42.sw23-0 container,
+8 cores, 10 events per job, 3 attempts) with a new task name and output datasets and files with a
+unique suffix, and a limited number of events (--nEvents, default 40 = 4 jobs, as the task).
 
-    python submit_prod_test_task.py --site NERSC_Perlmutter_IRI --nEvents 30 -v
+    python submit_prod_test_task.py --site NERSC_Perlmutter_IRI --nEvents 40 -v
     python submit_prod_test_task.py --site ALCF_Crux_IRI --dryRun
 
 Requirements as for submit_prod_task.py: panda-client and its environment (PANDA_URL_SSL,
@@ -24,8 +24,8 @@ import shlex
 import sys
 import uuid
 
-# ---------------------------------------------------------------- task 50549788
-REF_TASK = 50549788
+# ---------------------------------------------------------------- task 54035254
+REF_TASK = 54035254
 IN_SCOPE = "mc23_13p6TeV"
 IN_DS = "mc23_13p6TeV.801115.P8B_A14_CTEQ6L1_Jpsi1S_mu6mu4.merge.EVNT.e8542_e8586_tid41940770_00"
 OUT_PROJECT = "mc23_valid"
@@ -48,7 +48,7 @@ CONSTANT_ARGS = [
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--site", required=True, help="PanDA queue, e.g. NERSC_Perlmutter_IRI or ALCF_Crux_IRI")
-    p.add_argument("--nEvents", type=int, default=30, help="events to process in total (default: 30, i.e. 3 jobs)")
+    p.add_argument("--nEvents", type=int, default=40, help="events to process in total (default: 40, i.e. 4 jobs, as the reference task)")
     p.add_argument("--nEventsPerJob", type=int, default=10, help="events per job (default: 10, as the reference task)")
     p.add_argument("--nFiles", type=int, default=1, help="input EVNT files to use (default: 1)")
     p.add_argument("--inputOffset", type=int, default=19, help="input files to skip (default: 19, as the reference task)")
@@ -56,16 +56,16 @@ def parse_args(argv=None):
     p.add_argument("--nCore", type=int, default=8)
     p.add_argument(
         "--outScope",
-        default="panda",
-        help="scope of the output datasets (default: panda; mc23_valid as the reference task needs ATLAS naming and production Rucio rights)",
+        default="mc23_valid",
+        help="scope of the output datasets (default: mc23_valid, as the reference task; needs production Rucio rights, else use panda)",
     )
     p.add_argument("--suffix", default=None, help="unique suffix of the task and output dataset names (default: a short uuid)")
     p.add_argument("--gshare", default="Validation")
     p.add_argument("--workingGroup", default="AP_VALI")
     p.add_argument("--campaign", default="MC23:MC23e")
     p.add_argument("--taskPriority", type=int, default=575)
-    p.add_argument("--maxAttempt", type=int, default=3, help="attempts per job (default: 3; the reference task: 15)")
-    p.add_argument("--maxFailure", type=int, default=3, help="failures per file (default: 3; the reference task: 5)")
+    p.add_argument("--maxAttempt", type=int, default=3, help="attempts per job (default: 3, as the reference task)")
+    p.add_argument("--maxFailure", type=int, default=3, help="failures per file (default: 3, as the reference task)")
     p.add_argument("--container", default="atlas/athsimulation:24.0.42.sw23-0")
     p.add_argument("--outToken", default="ATLASDATADISK", help="storage token of HITS (default: ATLASDATADISK; '' for the site default)")
     p.add_argument(
