@@ -68,6 +68,16 @@ def parse_args(argv=None):
     p.add_argument("--maxFailure", type=int, default=3, help="failures per file (default: 3; the reference task: 5)")
     p.add_argument("--container", default="atlas/athsimulation:24.0.42.sw23-0")
     p.add_argument("--outToken", default="ATLASDATADISK", help="storage token of HITS (default: ATLASDATADISK; '' for the site default)")
+    p.add_argument(
+        "--outRSE",
+        default=None,
+        help="RSE for HITS, e.g. BNL-OSG2_DATADISK: sets the token to dst:<RSE>; it must belong to the nucleus, so use with --nucleus",
+    )
+    p.add_argument(
+        "--nucleus",
+        default=None,
+        help="nucleus (ATLAS site name in CRIC, e.g. BNL-ATLAS, not an RSE) to pin the task to; default: chosen by JEDI task brokerage",
+    )
     p.add_argument("--skipScout", action="store_true", help="skip scout jobs")
     p.add_argument("--dryRun", action="store_true", help="print the task parameters, do not submit")
     p.add_argument("-v", "--verbose", action="store_true")
@@ -93,7 +103,9 @@ def build_task_params(args):
         "dataset": out_ds,
         "offset": 0,
     }
-    if args.outToken:
+    if args.outRSE:
+        output["token"] = f"dst:{args.outRSE}"
+    elif args.outToken:
         output["token"] = args.outToken
 
     job_params = [{"type": "constant", "value": c} for c in CONSTANT_ARGS]
@@ -159,6 +171,8 @@ def build_task_params(args):
         },
         "jobParameters": job_params,
     }
+    if args.nucleus:
+        t["nucleus"] = args.nucleus
     if args.skipScout:
         t["skipScout"] = True
     return t
