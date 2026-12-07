@@ -51,6 +51,13 @@ def parse_args(argv=None):
     )
     p.add_argument("--outRSE", default=None, help="RSE for the output and log datasets, e.g. BNL-OSG2_DATADISK (token dst:<RSE>)")
     p.add_argument("--outToken", default="ATLASDATADISK", help="storage token when --outRSE is not given (default: ATLASDATADISK)")
+    p.add_argument(
+        "--jediTaskID",
+        type=int,
+        default=None,
+        help="task ID to label the jobs with, e.g. 54035254, so monitoring lists them under that task (default: none). "
+        "It only labels them: JEDI does not count them in the task (they are not lockedby=jedi)",
+    )
     p.add_argument("--suffix", default=None, help="unique suffix of the job and dataset names (default: a short uuid)")
     p.add_argument(
         "--prodSourceLabel",
@@ -119,6 +126,9 @@ def build_jobs(args):
 
         job = JobSpec()
         job.jobDefinitionID = job_def_id
+        if args.jediTaskID:
+            job.jediTaskID = args.jediTaskID
+            job.taskID = args.jediTaskID
         job.jobName = f"{args.outScope}.{DSID}.{PHYS_SHORT}.simul.{version}.{seq}"
         job.VO = "atlas"
         job.prodSourceLabel = args.prodSourceLabel
