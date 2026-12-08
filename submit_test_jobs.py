@@ -32,7 +32,7 @@ def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--site", required=True, help="PanDA queue, e.g. ALCF_Crux_IRI or NERSC_Perlmutter_IRI")
     p.add_argument("--nJobs", type=int, default=1, help="number of jobs (default: 1)")
-    p.add_argument("--nEventsPerJob", type=int, default=10, help="events per job (default: 10, as the reference task)")
+    p.add_argument("--nEventsPerJob", type=int, default=2, help="events per job (default: 2)")
     p.add_argument("--nEventsPerInputFile", type=int, default=10000, help="events in each EVNT file (default: 10000)")
     p.add_argument("--inputOffset", type=int, default=19, help="input files to skip, in name order (default: 19, as the reference task)")
     p.add_argument("--inDS", default=f"{IN_SCOPE}:{IN_DS}", help="input EVNT dataset, scope:name (default: the reference task's)")

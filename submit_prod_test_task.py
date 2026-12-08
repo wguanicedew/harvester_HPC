@@ -6,9 +6,9 @@ ALCF_Crux_IRI, with panda-client's Client.insertTaskParams.
 
 It uses that task's parameters (Sim_tf.py in the atlas/athsimulation:24.0.42.sw23-0 container,
 8 cores, 10 events per job, 3 attempts) with a new task name and output datasets and files with a
-unique suffix, and a limited number of events (--nEvents, default 40 = 4 jobs, as the task).
+unique suffix, and a limited number of events (--nEvents, default 8 = 4 jobs of 2 events).
 
-    python submit_prod_test_task.py --site NERSC_Perlmutter_IRI --nEvents 40 -v
+    python submit_prod_test_task.py --site NERSC_Perlmutter_IRI --nEvents 8 -v
     python submit_prod_test_task.py --site ALCF_Crux_IRI --dryRun
 
 Requirements as for submit_prod_task.py: panda-client and its environment (PANDA_URL_SSL,
@@ -48,8 +48,8 @@ CONSTANT_ARGS = [
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--site", required=True, help="PanDA queue, e.g. NERSC_Perlmutter_IRI or ALCF_Crux_IRI")
-    p.add_argument("--nEvents", type=int, default=40, help="events to process in total (default: 40, i.e. 4 jobs, as the reference task)")
-    p.add_argument("--nEventsPerJob", type=int, default=10, help="events per job (default: 10, as the reference task)")
+    p.add_argument("--nEvents", type=int, default=8, help="events to process in total (default: 8, i.e. 4 jobs of 2 events)")
+    p.add_argument("--nEventsPerJob", type=int, default=2, help="events per job (default: 2)")
     p.add_argument("--nFiles", type=int, default=1, help="input EVNT files to use (default: 1)")
     p.add_argument("--inputOffset", type=int, default=19, help="input files to skip (default: 19, as the reference task)")
     p.add_argument("--inDS", default=f"{IN_SCOPE}:{IN_DS}", help="input EVNT dataset (default: the reference task's)")
