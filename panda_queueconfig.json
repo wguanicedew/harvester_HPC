@@ -259,6 +259,8 @@
         "prodSourceLabel": "managed",
         "prodSourceLabelRandomWeightsPermille": {},
         "templateQueueName": "SHARED_PUSH_MULTI_TEMPLATE",
+        "truePilot": false,
+        "noHeartbeat": "",
         "maxWorkers": 1,
         "nQueueLimitJobMax": 100,
         "nQueueLimitJobMin": 1,
